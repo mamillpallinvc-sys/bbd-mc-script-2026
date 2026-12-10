@@ -552,6 +552,7 @@ body.cine-on .wrap,body.cine-on .mvp{visibility:hidden}
 @keyframes orb{from{transform:rotate(0) translateX(clamp(110px,40vw,250px)) scale(1)}50%{transform:rotate(180deg) translateX(clamp(110px,40vw,250px)) scale(1.6)}to{transform:rotate(360deg) translateX(clamp(110px,40vw,250px)) scale(1)}}
 @media(max-width:700px){.lgw{width:58%;margin:10px 0}.lgw .p1{width:118%}.lgw .p2{width:104%}.lgw .p3{width:130%}}
 @media print{.lgw .pr,.lgw .sp{display:none}}
+.src,#src{display:none!important}
 </style>
 </head>
 <body>
@@ -568,7 +569,7 @@ body.cine-on .wrap,body.cine-on .mvp{visibility:hidden}
 <div class="tl" id="tl" aria-label="Timeline"></div>
 <div class="tlabels" id="tlabels"></div>
 <div class="bar"><div class="chips" id="chips"></div>
-<div class="toggles"><label><input type="checkbox" id="tmc" checked> MC lines</label><label><input type="checkbox" id="twin" checked> Winners</label><label><input type="checkbox" id="tspot" checked> Spotlight</label><label><input type="checkbox" id="tsnd" checked> Sound</label><label class="mbtn" id="lbm">Load anthem <input type="file" id="fm" accept="audio/*" hidden></label><button type="button" id="mclr" class="mbtn" style="display:none">Remove</button></div></div>
+<div class="toggles"><label><input type="checkbox" id="tmc" checked> MC lines</label><label><input type="checkbox" id="twin" checked> Winners</label><span hidden><input type="checkbox" id="tspot"><input type="checkbox" id="tsnd"><label class="mbtn" id="lbm"><input type="file" id="fm" hidden></label><button type="button" id="mclr" style="display:none"></button></span></div></div>
 <div class="nowbar" id="nowbar" hidden></div>
 <div class="tools"><input type="search" id="q" placeholder="Search awards, winners, presenters..." aria-label="Search"><button type="button" id="xall">Expand all</button><button type="button" id="call">Collapse all</button><button type="button" id="fminus" aria-label="Smaller text">A-</button><button type="button" id="fplus" aria-label="Larger text">A+</button></div>
 <section class="opn" id="openscript">
@@ -951,7 +952,7 @@ function cFit(){var sc=document.getElementById("cs");if(!sc||!document.getElemen
 window.addEventListener("resize",cFit);document.addEventListener("fullscreenchange",function(){setTimeout(cFit,150);});
 function cineClose(fromFs){var box=document.getElementById("cine");if(!box.classList.contains("on")||box.classList.contains("out"))return;box.classList.add("out");cSoundStop();cMusicStop();document.body.style.overflow="";if(fromFs!==true)cFull(false);setTimeout(function(){box.classList.remove("on","out","hold","swp");document.body.classList.remove("cine-on");},330);}
 document.addEventListener("fullscreenchange",function(){if(!document.fullscreenElement&&!document.webkitFullscreenElement)cineClose(true);document.body.style.overflow=document.getElementById("cine").classList.contains("on")?"hidden":"";});
-(function(){var t=document.getElementById("tspot");try{if(localStorage.getItem("spot")==="0"){t.checked=false;document.body.classList.add("nospot");}}catch(e){}
+(function(){var t=document.getElementById("tspot");t.checked=false;document.body.classList.add("nospot");
 t.addEventListener("change",function(){document.body.classList.toggle("nospot",!t.checked);try{localStorage.setItem("spot",t.checked?"1":"0");}catch(e){}});})();
 (function(){var fm=document.getElementById("fm");fm.addEventListener("change",function(){cLoadMusic(fm.files&&fm.files[0]);});document.getElementById("mclr").addEventListener("click",cClearMusic);var a=document.getElementById("tsnd"),b=document.getElementById("cm");a.addEventListener("change",function(){cSetSnd(a.checked);});b.addEventListener("click",function(){cSetSnd(!SND);});cSyncSnd();})();
 document.getElementById("cx").addEventListener("click",cineClose);
@@ -1024,7 +1025,7 @@ async function pubLoad(manual){
  if(CLIVE&&!manual)return;
  var ok=false;
  try{var tj=await jsonp(APPS);if(tj.indexOf("Start Time")>=0)ok=show(tj,true,fmt());}catch(e){}
- var srcs=[APPS,PUB];
+ var srcs=[APPS,PUB,"data.csv"];
  for(var i=0;i<srcs.length&&!ok;i++){
   try{var u=srcs[i]+(srcs[i].indexOf("?")<0?"?":"&")+"_="+Date.now();var r=await fetch(u,{cache:"no-store",redirect:"follow"});if(!r.ok)throw 0;
    var t=await r.text();if(t.indexOf("Start Time")<0)throw 0;
